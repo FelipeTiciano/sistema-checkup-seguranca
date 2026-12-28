@@ -1,6 +1,7 @@
 import psutil
 import socket
 import os
+from pathlib import Path
 from datetime import datetime
 
 print("==== CHECKUP DO SISTEMA ====\n")
@@ -31,14 +32,10 @@ for proc in processos[:5]:
 
 # Verificar se Windows Defender está rodando
 print("\nVerificação de segurança:")
-defender = False
-
-for proc in processos:
-    if "MsMpEng.exe" in str(proc.info):
-        defender = True
+defender = any("MsMpEng.exe" in str(proc.info) for proc in processos)
 
 if defender:
-    print("Status de segurança: Antivírus ativo)")
+    print("Status de segurança: Antivírus ativo")
 else:
     print("Antivírus NÃO identificado")
 
@@ -46,9 +43,22 @@ print("\n==== CHECKUP FINALIZADO ====")
 
 agora = datetime.now()
 
-with open("relatorio.txt", "w") as f:
+# Salva o relatório fora da pasta do projeto para evitar commit acidental
+# de informações locais, como o IP da máquina.
+if os.name == "nt":
+    pasta_base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+else:
+    pasta_base = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
+
+pasta_relatorio = pasta_base / "SistemaCheckupSeguranca"
+pasta_relatorio.mkdir(parents=True, exist_ok=True)
+caminho_relatorio = pasta_relatorio / "relatorio.txt"
+
+with caminho_relatorio.open("w", encoding="utf-8") as f:
     f.write(f"Data: {agora}\n")
     f.write(f"CPU: {cpu}%\n")
     f.write(f"RAM: {memoria.percent}%\n")
     f.write(f"Disco: {disco.percent}%\n")
     f.write(f"IP: {ip}\n")
+
+print(f"Relatório salvo localmente em: {caminho_relatorio}")
