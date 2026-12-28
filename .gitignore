@@ -1,0 +1,8 @@
+# Relatórios locais com informações do computador
+relatorio.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
